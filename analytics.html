@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block heading %}Analytics{% endblock %}{% block content %}<div class="page-intro"><p>Use trends to improve planning and spot the categories contributing most to waste.</p></div><section class="two-col"><article class="panel chart-panel"><h3>Forecast vs actual servings</h3><canvas id="demandChart"></canvas></article><article class="panel chart-panel"><h3>Waste by category</h3><canvas id="categoryChart"></canvas></article></section><article class="panel chart-panel"><h3>Waste trend (kg)</h3><canvas id="wasteChart"></canvas></article>{% endblock %}{% block scripts %}<script>
+const labels={{ operations_data|map(attribute='operation_date')|map('string')|list|tojson }};
+const predicted={{ operations_data|map(attribute='predicted_servings')|list|tojson }}, actual={{ operations_data|map(attribute='actual_servings')|list|tojson }};
+const wasteLabels={{ waste_data|map(attribute='audit_date')|map('string')|list|tojson }}, waste={{ waste_data|map(attribute='waste_kg')|list|tojson }};
+const cats={{ category_rows|map(attribute=0)|list|tojson }}, catValues={{ category_rows|map(attribute=1)|list|tojson }};
+const c={color:'#71e6bc',borderColor:'#71e6bc',backgroundColor:'rgba(113,230,188,.18)',tension:.35};
+new Chart(document.querySelector('#demandChart'),{type:'line',data:{labels,datasets:[{label:'Forecast',data:predicted,...c},{label:'Actual',data:actual,color:'#8ba7ff',borderColor:'#8ba7ff',backgroundColor:'rgba(139,167,255,.1)',tension:.35}]},options:{responsive:true,plugins:{legend:{labels:{color:'#aebcc6'}}},scales:{x:{ticks:{color:'#aebcc6'}},y:{ticks:{color:'#aebcc6'}}}}});
+new Chart(document.querySelector('#categoryChart'),{type:'doughnut',data:{labels:cats,datasets:[{data:catValues,backgroundColor:['#71e6bc','#8ba7ff','#ffc46b','#f98294']}]},options:{plugins:{legend:{labels:{color:'#aebcc6'}}}}});
+new Chart(document.querySelector('#wasteChart'),{type:'bar',data:{labels:wasteLabels,datasets:[{label:'kg waste',data:waste,backgroundColor:'#71e6bc',borderRadius:7}]},options:{plugins:{legend:{labels:{color:'#aebcc6'}}},scales:{x:{ticks:{color:'#aebcc6'}},y:{ticks:{color:'#aebcc6'}}}}});
+</script>{% endblock %}
